@@ -7,8 +7,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#06303a">
-<title>Doigt chanceux</title>
-<meta name="claude:search" content="Jeu de tirage au sort au doigt pour téléphone, inspiré de Chwazi, habillé façon Antilles. Plusieurs personnes posent un doigt sur l'écran, chaque doigt reçoit un cercle aux couleurs du madras, puis l'appli désigne un gagnant ou forme deux équipes Lagon et Soleil. Fond lagon de nuit, palmiers, motif madras, musique optionnelle.">
+<title>La Manita</title>
+<meta name="claude:search" content="La Manita, jeu de tirage au sort au doigt pour téléphone, inspiré de Chwazi, habillé façon Antilles. Deux trous dessinés à l'écran : chacun met son doigt dans l'un des deux. Plusieurs personnes posent un doigt sur l'écran, chaque doigt reçoit un cercle aux couleurs du madras, puis l'appli désigne un gagnant ou forme deux équipes Lagon et Soleil. Fond lagon de nuit, palmiers, motif madras, musique optionnelle.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
@@ -45,12 +45,12 @@
   @keyframes swayr { from { transform: scaleX(-1) rotate(-1.5deg); } to { transform: scaleX(-1) rotate(1.5deg); } }
   canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
   #hint {
-    position: fixed; left: 0; right: 0; top: 46%; transform: translateY(-50%);
+    position: fixed; left: 0; right: 0; top: calc(118px + env(safe-area-inset-top));
     text-align: center; pointer-events: none; transition: opacity .3s; padding: 0 24px;
   }
   #hint h1 {
     font-family: "Lilita One", Nunito, sans-serif; font-weight: 400;
-    font-size: clamp(38px, 11vw, 56px); line-height: 1.05; margin: 0 0 12px;
+    font-size: clamp(36px, 10vw, 52px); line-height: 1.05; margin: 0 0 12px;
     color: #ffd60a; text-shadow: 3px 3px 0 #e63946, 6px 6px 0 #021c22;
   }
   #hint .kreyol { font-family: "Lilita One", sans-serif; font-size: 22px; color: #06d6a0; margin: 0 0 6px; }
@@ -82,9 +82,9 @@
 <svg class="palm r" viewBox="0 0 200 300" aria-hidden="true"><path d="M96 300c4-60 8-120 22-176l8 2c-12 56-16 116-18 174z"/><path d="M120 120c-30-30-80-34-118-14 40-4 78 4 108 26z"/><path d="M120 120c-10-40-50-70-96-74 36 16 66 44 84 80z"/><path d="M122 118c12-42 46-72 76-80-24 20-46 50-62 86z"/><path d="M124 122c34-18 62-12 76 6-26-6-50-4-72 6z"/><path d="M118 124c-28 10-56 34-70 66 22-26 48-44 76-56z"/><circle cx="118" cy="128" r="7"/></svg>
 <canvas id="c"></canvas>
 <div id="hint">
-  <h1>Doigt chanceux</h1>
+  <h1>La Manita</h1>
   <p class="kreyol">An nou alé !</p>
-  <p>Posez chacun un doigt sur l'écran<br>et ne bougez plus…</p>
+  <p>Chacun met un doigt au milieu d'un des deux trous<br>et ne bouge plus…</p>
 </div>
 <div id="top">
   <button id="m-win" class="on">☝️ Gagnant</button>
@@ -104,7 +104,61 @@
   // Couleurs du madras et des îles
   const COLORS = ['#e63946','#ffb703','#fb8500','#2a9d8f','#00b4d8','#ff006e','#8ac926','#ffd60a','#06d6a0','#c1121f'];
   const WAIT_MS = 5000;      // délai de stabilité avant tirage
-  const RADIUS = 48;
+  const RADIUS = 34;
+
+  // ---- Les deux trous ----
+  function holes() {
+    const W = innerWidth, H = innerHeight;
+    if (W > H) {                       // paysage : côte à côte
+      const r = Math.min(H * 0.3, W * 0.2);
+      return [{ x: W * 0.3, y: H * 0.58, r }, { x: W * 0.7, y: H * 0.58, r }];
+    }
+    const r = Math.min(W * 0.36, H * 0.15);
+    return [{ x: W / 2, y: H * 0.47, r }, { x: W / 2, y: H * 0.78, r }];
+  }
+  function inHole(f) {
+    return holes().some(h => Math.hypot(f.x - h.x, f.y - h.y) <= h.r);
+  }
+  function validIds() { return [...fingers.keys()].filter(id => inHole(fingers.get(id))); }
+  let validKey = '';
+
+  function drawHole(h, now) {
+    const pulse = 1 + 0.025 * Math.sin(now / 420 + h.y);
+    const r = h.r * pulse;
+    ctx.save();
+    ctx.translate(h.x, h.y);
+    // peau autour
+    let g = ctx.createRadialGradient(0, 0, r * 0.1, 0, 0, r * 1.08);
+    g.addColorStop(0, '#7a3442');
+    g.addColorStop(0.55, '#c9727f');
+    g.addColorStop(0.85, '#e8a4ac');
+    g.addColorStop(1, '#e8a4ac00');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, 0, r * 1.08, 0, Math.PI * 2); ctx.fill();
+    // plis qui convergent vers le centre
+    const N = 16;
+    ctx.lineCap = 'round';
+    for (let i = 0; i < N; i++) {
+      const a = (i / N) * Math.PI * 2 + 0.08 * Math.sin(i * 3.7);
+      const bend = 0.18 * (i % 2 ? 1 : -1);
+      const r0 = r * 0.14, r1 = r * (0.62 + 0.12 * ((i * 7) % 3) / 2);
+      ctx.strokeStyle = '#5a1f2c';
+      ctx.globalAlpha = 0.55;
+      ctx.lineWidth = r * 0.045;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0);
+      ctx.quadraticCurveTo(Math.cos(a + bend) * r * 0.4, Math.sin(a + bend) * r * 0.4, Math.cos(a) * r1, Math.sin(a) * r1);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    // centre sombre
+    g = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 0.2);
+    g.addColorStop(0, '#1a050a');
+    g.addColorStop(1, '#5a1f2c');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.ellipse(0, 0, r * 0.2, r * 0.15, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
 
   const fingers = new Map(); // id -> {x,y,color,born,scale}
   let state = 'idle';        // idle | waiting | chosen
@@ -199,7 +253,8 @@
   function changed() {
     if (state === 'chosen') return;
     lastChange = performance.now();
-    state = fingers.size >= 2 ? 'waiting' : 'idle';
+    const v = validIds().length;
+    state = v >= 2 && v === fingers.size ? 'waiting' : 'idle';   // tout le monde doit être dans un trou
   }
 
   function randomIndex(n) {
@@ -224,7 +279,7 @@
     fingers.delete(id);
     if (fingers.size === 0) musicStop();
     if (state === 'chosen') {
-      if (fingers.size === 0) { state = 'idle'; winnerId = null; teams = null; }
+      if (fingers.size === 0) { state = 'idle'; winnerId = null; teams = null; validKey = ''; }
       return;
     }
     changed();
@@ -253,7 +308,7 @@
   document.addEventListener('gesturestart', e => e.preventDefault());
 
   function chooseTeams() {
-    const ids = [...fingers.keys()];
+    const ids = validIds();
     for (let i = ids.length - 1; i > 0; i--) {   // mélange Fisher-Yates
       const j = randomIndex(i + 1);
       [ids[i], ids[j]] = [ids[j], ids[i]];
@@ -272,7 +327,7 @@
 
   function choose() {
     if (mode === 'team') return chooseTeams();
-    const ids = [...fingers.keys()];
+    const ids = validIds();
     winnerId = ids[randomIndex(ids.length)];
     state = 'chosen';
     chosenAt = performance.now();
@@ -283,7 +338,14 @@
     const W = innerWidth, H = innerHeight;
     ctx.clearRect(0, 0, W, H);
 
-    if (state === 'waiting' && fingers.size >= 2 && now - lastChange >= WAIT_MS) choose();
+    // un doigt qui entre ou sort d'un trou relance le chrono
+    if (state !== 'chosen') {
+      const k = validIds().join(',') + '|' + fingers.size;
+      if (k !== validKey) { validKey = k; changed(); }
+    }
+    if (state === 'waiting' && now - lastChange >= WAIT_MS) choose();
+
+    for (const h of holes()) drawHole(h, now);
 
     // Fond coloré pour le gagnant
     if (state === 'chosen' && mode === 'win' && fingers.has(winnerId)) {
@@ -306,7 +368,10 @@
       let r = RADIUS * (0.4 + 0.6 * age);
       let alpha = 1;
 
-      if (state === 'chosen') {
+      const ok = inHole(f);
+      if (state === 'chosen' && mode === 'team' && !(teams && id in teams)) {
+        alpha = 0.25;
+      } else if (state === 'chosen') {
         if (mode === 'team') {
           r = RADIUS * (1.1 + 0.08 * Math.sin((now - chosenAt) / 160));
         } else if (id === winnerId) {
@@ -315,7 +380,8 @@
           alpha = Math.max(0, 1 - (now - chosenAt) / 300);
         }
       } else {
-        r += 4 * Math.sin(now / 180);
+        r += 3 * Math.sin(now / 180);
+        if (!ok) alpha = 0.35;
       }
       if (alpha <= 0) continue;
 
@@ -329,8 +395,11 @@
       // disque
       ctx.fillStyle = f.color;
       ctx.beginPath(); ctx.arc(f.x, f.y, r, 0, Math.PI * 2); ctx.fill();
+      if (state === 'chosen' && mode === 'win' && id === winnerId) {
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 6; ctx.stroke();
+      }
       // anneau de progression
-      if (progress > 0) {
+      if (progress > 0 && ok) {
         ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = 5;
         ctx.lineCap = 'round';
@@ -343,8 +412,10 @@
 
     // Textes
     const flood = state === 'chosen' && mode === 'win';
-    status.style.color = flood ? '#06303a' : '#fff';
-    status.style.textShadow = flood ? 'none' : '';
+    const wc = flood && fingers.get(winnerId) ? fingers.get(winnerId).color : '#000000';
+    const lum = parseInt(wc.slice(1, 3), 16) * .3 + parseInt(wc.slice(3, 5), 16) * .59 + parseInt(wc.slice(5, 7), 16) * .11;
+    status.style.color = flood && lum > 150 ? '#06303a' : '#fff';
+    status.style.textShadow = flood && lum > 150 ? 'none' : '';
     hint.style.opacity = fingers.size === 0 ? 1 : 0;
     modesEl.style.opacity = fingers.size ? 0 : 1;
     if (state === 'chosen' && mode === 'team') {
@@ -352,8 +423,12 @@
       for (const id in teams) n[teams[id]]++;
       status.textContent = '🌊 Lagon : ' + n[0] + '  ·  ☀️ Soleil : ' + n[1];
     } else if (state === 'chosen') status.textContent = '🌴 C\'est toi ! Levez les doigts pour rejouer';
-    else if (fingers.size === 1) status.textContent = 'Il faut au moins 2 doigts…';
-    else if (fingers.size >= 2) status.textContent = fingers.size + ' joueurs — ne bougez plus !';
+    else if (fingers.size) {
+      const v = validIds().length, out = fingers.size - v;
+      if (out) status.textContent = '👉 Mets ton doigt dans un trou !';
+      else if (v < 2) status.textContent = 'Il faut au moins 2 doigts…';
+      else status.textContent = v + ' joueurs — ne bougez plus !';
+    }
     else status.textContent = '';
 
     requestAnimationFrame(draw);
