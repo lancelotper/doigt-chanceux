@@ -160,6 +160,61 @@
     ctx.restore();
   }
 
+  // Le trou se resserre autour d'un doigt choisi : un anneau de peau plissée
+  // qui se referme sur le bout du doigt, puis serre par à-coups
+  const GRIP_OUT = RADIUS * 1.9 + 2;
+  function drawGrip(f, r, since, soft) {
+    const w = r * 1.5;
+    const tight = w * 0.5;                       // rayon intérieur une fois serré
+    const t = Math.min(1, since / 550);
+    const c = 2.2, back = 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2);  // léger dépassement
+    let ri = GRIP_OUT - (GRIP_OUT - tight) * back;
+    if (t >= 1) ri = tight * (1 - 0.06 * Math.max(0, Math.sin(since / 210)));          // serre en rythme
+    ri = Math.max(w * 0.38, Math.min(GRIP_OUT - 1, ri));
+    const ro = GRIP_OUT;
+    ctx.save();
+    ctx.translate(f.x, f.y);
+    // ombre du resserrement sur le doigt
+    let g = ctx.createRadialGradient(0, 0, ri * 0.75, 0, 0, ri);
+    g.addColorStop(0, 'rgba(40,8,14,0)'); g.addColorStop(1, 'rgba(40,8,14,.55)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, ri, 0, Math.PI * 2); ctx.fill();
+    // l'anneau de peau
+    g = ctx.createRadialGradient(0, 0, ri, 0, 0, ro);
+    g.addColorStop(0, '#6b2735');
+    g.addColorStop(0.35, '#b9606f');
+    g.addColorStop(0.8, '#e09a88');
+    g.addColorStop(1, soft ? 'rgba(231,166,144,0)' : '#e7a690');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(0, 0, ro, 0, Math.PI * 2);
+    ctx.arc(0, 0, ri, 0, Math.PI * 2, true);
+    ctx.fill('evenodd');
+    // plis qui convergent vers le doigt, plus marqués quand ça serre
+    const squeeze = Math.max(0, Math.min(1, (ro - ri) / (ro - tight)));
+    const N = 18;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#5a1f2c';
+    ctx.globalAlpha *= 0.3 + 0.35 * squeeze;
+    ctx.lineWidth = 2.4;
+    for (let i = 0; i < N; i++) {
+      const a = (i / N) * Math.PI * 2 + 0.1 * Math.sin(i * 3.7);
+      const bend = (0.12 + 0.18 * squeeze) * (i % 2 ? 1 : -1);
+      const r1 = ri + (ro - ri) * (0.55 + 0.25 * ((i * 7) % 3) / 2);
+      const rm = (ri + r1) / 2;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * (ri + 1), Math.sin(a) * (ri + 1));
+      ctx.quadraticCurveTo(Math.cos(a + bend) * rm, Math.sin(a + bend) * rm, Math.cos(a) * r1, Math.sin(a) * r1);
+      ctx.stroke();
+    }
+    // bourrelet du bord intérieur
+    ctx.globalAlpha /= 0.3 + 0.35 * squeeze;
+    ctx.strokeStyle = 'rgba(70,15,25,.8)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(0, 0, ri, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,220,210,.35)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 0, ri + 3, Math.PI * 1.1, Math.PI * 1.6); ctx.stroke();
+    ctx.restore();
+  }
+
   function drawHole(h, now) {
     const pulse = 1 + 0.025 * Math.sin(now / 420 + h.y);
     const r = h.r * pulse;
@@ -400,6 +455,9 @@
 
       ctx.globalAlpha = alpha;
       drawFinger(f, r, id, state === 'chosen' && mode === 'win' && id === winnerId);
+      if (state === 'chosen' && (mode === 'win' ? id === winnerId : teams && id in teams)) {
+        drawGrip(f, r, now - chosenAt, mode === 'team');
+      }
       // anneau de progression
       if (progress > 0 && ok) {
         ctx.strokeStyle = '#ffffff';
