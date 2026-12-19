@@ -98,6 +98,68 @@
   function validIds() { return [...fingers.keys()].filter(id => inHole(fingers.get(id))); }
   let validKey = '';
 
+  // Doigt vu de dessus : il arrive de l'extérieur et s'enfonce dans le trou
+  // Les mains arrivent par le bord le plus proche : en haut pour le trou du haut, en bas pour celui du bas
+  function fingerAngle(f) {
+    const hs = holes();
+    const i = Math.hypot(f.x - hs[0].x, f.y - hs[0].y) <= Math.hypot(f.x - hs[1].x, f.y - hs[1].y) ? 0 : 1;
+    const h = hs[i];
+    const land = innerWidth > innerHeight;
+    const base = land ? (i ? 0 : Math.PI) : (i ? Math.PI / 2 : -Math.PI / 2);
+    const px = -Math.sin(base), py = Math.cos(base);          // axe perpendiculaire
+    const off = ((f.x - h.x) * px + (f.y - h.y) * py) / h.r;  // -1 .. 1
+    return base + Math.max(-1, Math.min(1, off)) * 0.7;
+  }
+  function drawFinger(f, r, id, win) {
+    if (f.ang == null) f.ang = fingerAngle(f);
+    else {                                                          // suit doucement le mouvement
+      const t = fingerAngle(f);
+      let da = Math.atan2(Math.sin(t - f.ang), Math.cos(t - f.ang));
+      f.ang += da * 0.15;
+    }
+    const w = r * 1.5;              // largeur du doigt
+    const len = Math.max(innerWidth, innerHeight);   // le doigt sort de l'écran
+    ctx.save();
+    ctx.translate(f.x, f.y);
+    ctx.rotate(f.ang - Math.PI / 2);   // le doigt s'étend vers +y (vers l'extérieur)
+    // le bout du doigt s'enfonce : ombre sombre autour de la pointe
+    let sg = ctx.createRadialGradient(0, -w * 0.1, w * 0.3, 0, -w * 0.1, w * 0.95);
+    sg.addColorStop(0, 'rgba(40,8,14,.75)'); sg.addColorStop(1, 'rgba(40,8,14,0)');
+    ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(0, -w * 0.1, w * 0.95, 0, Math.PI * 2); ctx.fill();
+    // ombre portée sur la peau
+    ctx.fillStyle = 'rgba(60,20,10,.28)';
+    ctx.beginPath(); ctx.ellipse(6, len / 2 + 4, w / 2 + 3, len / 2 + 4, 0, 0, Math.PI * 2); ctx.fill();
+    // le doigt
+    const g = ctx.createLinearGradient(-w / 2, 0, w / 2, 0);
+    g.addColorStop(0, '#d99a78'); g.addColorStop(0.35, '#f6cdb0'); g.addColorStop(0.7, '#eab493'); g.addColorStop(1, '#c98563');
+    ctx.fillStyle = g;
+    ctx.strokeStyle = win ? '#fff' : '#a8664a';
+    ctx.lineWidth = win ? 5 : 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-w / 2, len); ctx.lineTo(-w / 2, 0);
+    ctx.arc(0, 0, w / 2, Math.PI, 0);
+    ctx.lineTo(w / 2, len);
+    ctx.fill(); ctx.stroke();
+    // plis des phalanges
+    ctx.strokeStyle = 'rgba(150,85,60,.55)'; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+    for (const k of [w * 1.35, w * 1.5, w * 2.9, w * 3.05]) {
+      ctx.beginPath(); ctx.moveTo(-w * 0.28, k); ctx.quadraticCurveTo(0, k + 4, w * 0.28, k); ctx.stroke();
+    }
+    // ongle verni à la couleur du joueur
+    const nw = w * 0.62, nh = w * 0.72, ny = -w * 0.06;
+    ctx.fillStyle = f.color;
+    ctx.beginPath();
+    ctx.moveTo(-nw / 2, ny + nh * 0.35);
+    ctx.lineTo(-nw / 2, ny + nh);
+    ctx.quadraticCurveTo(0, ny + nh + 5, nw / 2, ny + nh);
+    ctx.lineTo(nw / 2, ny + nh * 0.35);
+    ctx.ellipse(0, ny + nh * 0.35, nw / 2, nh * 0.4, 0, 0, Math.PI, true);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.45)';
+    ctx.beginPath(); ctx.ellipse(-nw * 0.18, ny + nh * 0.45, nw * 0.09, nh * 0.25, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
   function drawHole(h, now) {
     const pulse = 1 + 0.025 * Math.sin(now / 420 + h.y);
     const r = h.r * pulse;
@@ -337,25 +399,14 @@
       if (alpha <= 0) continue;
 
       ctx.globalAlpha = alpha;
-      // halo
-      const g = ctx.createRadialGradient(f.x, f.y, r * 0.6, f.x, f.y, r * 1.8);
-      g.addColorStop(0, f.color + 'aa');
-      g.addColorStop(1, f.color + '00');
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(f.x, f.y, r * 1.8, 0, Math.PI * 2); ctx.fill();
-      // disque
-      ctx.fillStyle = f.color;
-      ctx.beginPath(); ctx.arc(f.x, f.y, r, 0, Math.PI * 2); ctx.fill();
-      if (state === 'chosen' && mode === 'win' && id === winnerId) {
-        ctx.strokeStyle = '#fff'; ctx.lineWidth = 6; ctx.stroke();
-      }
+      drawFinger(f, r, id, state === 'chosen' && mode === 'win' && id === winnerId);
       // anneau de progression
       if (progress > 0 && ok) {
         ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = 5;
         ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.arc(f.x, f.y, r + 14, -Math.PI / 2, -Math.PI / 2 + progress * Math.PI * 2);
+        ctx.arc(f.x, f.y, r + 12, -Math.PI / 2, -Math.PI / 2 + progress * Math.PI * 2);
         ctx.stroke();
       }
       ctx.globalAlpha = 1;
