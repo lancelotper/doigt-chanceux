@@ -32,6 +32,16 @@
     text-align: center; font-size: 18px; font-weight: 600; pointer-events: none;
     opacity: .85; transition: opacity .2s;
   }
+  #modes {
+    position: fixed; left: 0; right: 0; top: calc(16px + env(safe-area-inset-top));
+    display: flex; justify-content: center; gap: 8px; z-index: 5; transition: opacity .2s;
+  }
+  #modes button {
+    font: inherit; font-size: 15px; font-weight: 600; color: #fff;
+    background: rgba(255,255,255,.12); border: 2px solid transparent;
+    border-radius: 999px; padding: 10px 18px; min-height: 44px;
+  }
+  #modes button.on { background: #fff; color: #0b0b12; }
 </style>
 </head>
 <body>
@@ -40,6 +50,7 @@
   <h1>☝️ Doigt chanceux</h1>
   <p>Posez chacun un doigt sur l'écran<br>et ne bougez plus…</p>
 </div>
+<div id="modes"><button id="m-win" class="on">☝️ Gagnant</button><button id="m-team">👥 2 équipes</button></div>
 <div id="status"></div>
 <script>
 (() => {
@@ -56,6 +67,18 @@
   let state = 'idle';        // idle | waiting | chosen
   let lastChange = 0;
   let winnerId = null;
+  let mode = 'win';        // win | team
+  let teams = null;        // id -> 0 | 1
+  const TEAM_COLORS = ['#ff4d6d', '#4dabff'];
+  const modesEl = document.getElementById('modes');
+  function setMode(m) {
+    if (fingers.size) return;
+    mode = m;
+    document.getElementById('m-win').classList.toggle('on', m === 'win');
+    document.getElementById('m-team').classList.toggle('on', m === 'team');
+  }
+  document.getElementById('m-win').addEventListener('click', () => setMode('win'));
+  document.getElementById('m-team').addEventListener('click', () => setMode('team'));
   let chosenAt = 0;
   let dpr = 1;
 
@@ -101,7 +124,7 @@
     if (!fingers.has(id)) return;
     fingers.delete(id);
     if (state === 'chosen') {
-      if (fingers.size === 0) { state = 'idle'; winnerId = null; }
+      if (fingers.size === 0) { state = 'idle'; winnerId = null; teams = null; }
       return;
     }
     changed();
@@ -129,7 +152,26 @@
   document.addEventListener('selectstart', e => e.preventDefault());
   document.addEventListener('gesturestart', e => e.preventDefault());
 
+  function chooseTeams() {
+    const ids = [...fingers.keys()];
+    for (let i = ids.length - 1; i > 0; i--) {   // mélange Fisher-Yates
+      const j = randomIndex(i + 1);
+      [ids[i], ids[j]] = [ids[j], ids[i]];
+    }
+    const big = Math.ceil(ids.length / 2);
+    const bigTeam = randomIndex(2);              // quelle équipe a le joueur en plus
+    teams = {};
+    ids.forEach((id, k) => {
+      teams[id] = k < big ? bigTeam : 1 - bigTeam;
+      fingers.get(id).color = TEAM_COLORS[teams[id]];
+    });
+    state = 'chosen';
+    chosenAt = performance.now();
+    if (navigator.vibrate) navigator.vibrate([60, 40, 160]);
+  }
+
   function choose() {
+    if (mode === 'team') return chooseTeams();
     const ids = [...fingers.keys()];
     winnerId = ids[randomIndex(ids.length)];
     state = 'chosen';
@@ -144,7 +186,7 @@
     if (state === 'waiting' && fingers.size >= 2 && now - lastChange >= WAIT_MS) choose();
 
     // Fond coloré pour le gagnant
-    if (state === 'chosen' && fingers.has(winnerId)) {
+    if (state === 'chosen' && mode === 'win' && fingers.has(winnerId)) {
       const w = fingers.get(winnerId);
       const t = Math.min(1, (now - chosenAt) / 600);
       const ease = 1 - Math.pow(1 - t, 3);
@@ -169,7 +211,9 @@
       let alpha = 1;
 
       if (state === 'chosen') {
-        if (id === winnerId) {
+        if (mode === 'team') {
+          r = RADIUS * (1.1 + 0.08 * Math.sin((now - chosenAt) / 160));
+        } else if (id === winnerId) {
           r = RADIUS * (1.25 + 0.12 * Math.sin((now - chosenAt) / 140));
         } else {
           alpha = Math.max(0, 1 - (now - chosenAt) / 300);
@@ -203,7 +247,12 @@
 
     // Textes
     hint.style.opacity = fingers.size === 0 ? 1 : 0;
-    if (state === 'chosen') status.textContent = '🎉 Gagnant ! Levez les doigts pour rejouer';
+    modesEl.style.opacity = fingers.size ? 0 : 1;
+    if (state === 'chosen' && mode === 'team') {
+      const n = [0, 0];
+      for (const id in teams) n[teams[id]]++;
+      status.textContent = '🔴 ' + n[0] + ' joueur' + (n[0] > 1 ? 's' : '') + '  ·  🔵 ' + n[1] + ' joueur' + (n[1] > 1 ? 's' : '') + ' — levez les doigts pour rejouer';
+    } else if (state === 'chosen') status.textContent = '🎉 Gagnant ! Levez les doigts pour rejouer';
     else if (fingers.size === 1) status.textContent = 'Il faut au moins 2 doigts…';
     else if (fingers.size >= 2) status.textContent = fingers.size + ' joueurs — ne bougez plus !';
     else status.textContent = '';
