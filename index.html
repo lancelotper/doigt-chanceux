@@ -56,8 +56,6 @@
     border-radius: 999px; padding: 9px 16px; min-height: 44px;
   }
   #top button.on { background: #5a1f2c; color: #fff; border-color: #5a1f2c; }
-  #top button.music.on { background: #b5525e; color: #fff; border-color: #b5525e; }
-  #file { display: none; }
 </style>
 </head>
 <body>
@@ -71,10 +69,7 @@
 <div id="top">
   <button id="m-win" class="on">☝️ Gagnant</button>
   <button id="m-team">👥 2 équipes</button>
-  <button id="m-music" class="music">🎵 Ajouter la musique</button>
 </div>
-<input id="file" type="file" accept="audio/*">
-<audio id="audio" preload="auto" playsinline></audio>
 <div id="status"></div>
 <script>
 (() => {
@@ -158,60 +153,6 @@
   document.getElementById('m-win').addEventListener('click', () => setMode('win'));
   document.getElementById('m-team').addEventListener('click', () => setMode('team'));
 
-  // ---- Musique (fichier choisi sur le téléphone, gardé dans le navigateur) ----
-  const MUSIC_START = 25;   // secondes
-  const audio = document.getElementById('audio');
-  const fileIn = document.getElementById('file');
-  const mBtn = document.getElementById('m-music');
-  let musicOn = false, hasMusic = false;
-  function musicLabel() {
-    mBtn.textContent = !hasMusic ? '🎵 Ajouter la musique' : (musicOn ? '🎵 Musique' : '🔇 Musique');
-    mBtn.classList.toggle('on', hasMusic && musicOn);
-  }
-  function idb() {
-    return new Promise((ok, ko) => {
-      const r = indexedDB.open('doigt-chanceux', 1);
-      r.onupgradeneeded = () => r.result.createObjectStore('kv');
-      r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error);
-    });
-  }
-  async function saveMusic(blob) {
-    try { const db = await idb(); db.transaction('kv', 'readwrite').objectStore('kv').put(blob, 'music'); } catch (e) {}
-  }
-  async function loadMusic() {
-    try {
-      const db = await idb();
-      const req = db.transaction('kv').objectStore('kv').get('music');
-      req.onsuccess = () => { if (req.result) setMusic(req.result); };
-    } catch (e) {}
-  }
-  function setMusic(blob) {
-    audio.src = URL.createObjectURL(blob);
-    hasMusic = true; musicOn = true; musicLabel();
-  }
-  mBtn.addEventListener('click', () => {
-    if (fingers.size) return;
-    if (!hasMusic) { fileIn.click(); return; }
-    musicOn = !musicOn; musicLabel();
-    if (!musicOn) audio.pause();
-  });
-  // appui long sur le bouton = changer de morceau
-  let pressT = null;
-  mBtn.addEventListener('pointerdown', () => { pressT = setTimeout(() => { pressT = null; fileIn.click(); }, 700); });
-  mBtn.addEventListener('pointerup', () => clearTimeout(pressT));
-  fileIn.addEventListener('change', () => {
-    const f = fileIn.files && fileIn.files[0];
-    if (!f) return;
-    setMusic(f); saveMusic(f); fileIn.value = '';
-  });
-  function musicStart() {
-    if (!hasMusic || !musicOn || !audio.paused) return;
-    try { audio.currentTime = MUSIC_START; } catch (e) {}
-    const p = audio.play(); if (p && p.catch) p.catch(() => {});
-  }
-  function musicStop() { audio.pause(); }
-  loadMusic(); musicLabel();
-
   let chosenAt = 0;
   let dpr = 1;
 
@@ -283,13 +224,11 @@
   function add(id, x, y) {
     if (state === 'chosen' || fingers.has(id)) return;
     fingers.set(id, { x, y, color: pickColor(), born: performance.now() });
-    musicStart();
     changed();
   }
   function remove(id) {
     if (!fingers.has(id)) return;
     fingers.delete(id);
-    if (fingers.size === 0) musicStop();
     if (state === 'chosen') {
       if (fingers.size === 0) { state = 'idle'; winnerId = null; teams = null; validKey = ''; }
       return;
