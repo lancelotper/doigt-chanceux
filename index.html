@@ -91,37 +91,43 @@
     return Math.floor(Math.random() * n);
   }
 
-  function down(e) {
-    e.preventDefault();
-    if (state === 'chosen') return;
-    fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, color: pickColor(), born: performance.now() });
+  // Événements tactiles (le tactile bloque l'appui long), souris en secours
+  function add(id, x, y) {
+    if (state === 'chosen' || fingers.has(id)) return;
+    fingers.set(id, { x, y, color: pickColor(), born: performance.now() });
     changed();
   }
-  function move(e) {
-    const f = fingers.get(e.pointerId);
-    if (!f) return;
-    e.preventDefault();
-    f.x = e.clientX; f.y = e.clientY;
-  }
-  function up(e) {
-    if (!fingers.has(e.pointerId)) return;
-    e.preventDefault();
-    fingers.delete(e.pointerId);
+  function remove(id) {
+    if (!fingers.has(id)) return;
+    fingers.delete(id);
     if (state === 'chosen') {
       if (fingers.size === 0) { state = 'idle'; winnerId = null; }
       return;
     }
     changed();
   }
+  function onTouch(e) {
+    e.preventDefault();
+    const active = new Set();
+    for (const t of e.touches) active.add('t' + t.identifier);
+    for (const t of e.changedTouches) {
+      const id = 't' + t.identifier;
+      if (e.type === 'touchstart') add(id, t.clientX, t.clientY);
+      else if (e.type === 'touchmove') { const f = fingers.get(id); if (f) { f.x = t.clientX; f.y = t.clientY; } }
+    }
+    for (const id of [...fingers.keys()]) {
+      if (id[0] === 't' && !active.has(id)) remove(id);
+    }
+  }
+  ['touchstart','touchmove','touchend','touchcancel'].forEach(t =>
+    canvas.addEventListener(t, onTouch, { passive: false }));
 
-  canvas.addEventListener('pointerdown', down, { passive: false });
-  canvas.addEventListener('pointermove', move, { passive: false });
-  canvas.addEventListener('pointerup', up, { passive: false });
-  canvas.addEventListener('pointercancel', up, { passive: false });
-  canvas.addEventListener('pointerleave', up, { passive: false });
-  ['touchstart','touchmove','touchend','gesturestart'].forEach(t =>
-    document.addEventListener(t, e => e.preventDefault(), { passive: false }));
+  canvas.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') add('m', e.clientX, e.clientY); });
+  canvas.addEventListener('pointermove', e => { const f = fingers.get('m'); if (f && e.pointerType === 'mouse') { f.x = e.clientX; f.y = e.clientY; } });
+  addEventListener('pointerup', e => { if (e.pointerType === 'mouse') remove('m'); });
   document.addEventListener('contextmenu', e => e.preventDefault());
+  document.addEventListener('selectstart', e => e.preventDefault());
+  document.addEventListener('gesturestart', e => e.preventDefault());
 
   function choose() {
     const ids = [...fingers.keys()];
@@ -169,7 +175,7 @@
           alpha = Math.max(0, 1 - (now - chosenAt) / 300);
         }
       } else {
-        r += 4 * Math.sin(now / 180 + id);
+        r += 4 * Math.sin(now / 180);
       }
       if (alpha <= 0) continue;
 
