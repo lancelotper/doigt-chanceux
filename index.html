@@ -6,51 +6,93 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0b0b12">
+<meta name="theme-color" content="#06303a">
 <title>Doigt chanceux</title>
-<meta name="claude:search" content="Jeu de tirage au sort au doigt pour téléphone, inspiré de Chwazi. Plusieurs personnes posent un doigt sur l'écran, chaque doigt reçoit un cercle coloré, et après quelques secondes l'appli désigne un gagnant au hasard en remplissant l'écran de sa couleur. Fond sombre, cercles lumineux.">
-<style>@media (prefers-reduced-motion:reduce){*{transition:none!important}}</style>
+<meta name="claude:search" content="Jeu de tirage au sort au doigt pour téléphone, inspiré de Chwazi, habillé façon Antilles. Plusieurs personnes posent un doigt sur l'écran, chaque doigt reçoit un cercle aux couleurs du madras, puis l'appli désigne un gagnant ou forme deux équipes Lagon et Soleil. Fond lagon de nuit, palmiers, motif madras, musique optionnelle.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
   html, body {
-    margin: 0; padding: 0; height: 100%; overflow: hidden;
-    background: #0b0b12; color: #fff;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0; padding: 0; height: 100%; overflow: hidden; color: #fff;
+    font-family: Nunito, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     touch-action: none; overscroll-behavior: none;
     -webkit-user-select: none; user-select: none;
     -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+    background: #06303a;
   }
+  /* Ciel du soir -> lagon */
+  #bg {
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(circle at 50% 108%, #ffb70388 0, #fb850044 22%, transparent 48%),
+      linear-gradient(180deg, #0b1f3a 0%, #0a3d4a 45%, #067a7f 100%);
+  }
+  /* Motif madras (rouge, jaune, vert, orange) très discret */
+  #madras {
+    position: fixed; inset: 0; opacity: .10; mix-blend-mode: screen;
+    background:
+      repeating-linear-gradient(90deg, #e63946 0 14px, transparent 14px 34px, #ffb703 34px 40px, transparent 40px 62px, #2a9d8f 62px 74px, transparent 74px 96px),
+      repeating-linear-gradient(0deg, #fb8500 0 10px, transparent 10px 30px, #ffd60a 30px 34px, transparent 34px 58px, #e63946 58px 66px, transparent 66px 96px);
+  }
+  .palm { position: fixed; bottom: -6px; width: min(46vw, 260px); height: auto; fill: #021c22; opacity: .92; pointer-events: none; }
+  .palm.l { left: -18px; }
+  .palm.r { right: -18px; transform: scaleX(-1); }
+  .palm { animation: sway 6s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+  .palm.r { animation-name: swayr; }
+  @keyframes sway { from { transform: rotate(-1.5deg); } to { transform: rotate(1.5deg); } }
+  @keyframes swayr { from { transform: scaleX(-1) rotate(-1.5deg); } to { transform: scaleX(-1) rotate(1.5deg); } }
   canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
   #hint {
-    position: fixed; left: 0; right: 0; top: 50%; transform: translateY(-50%);
-    text-align: center; pointer-events: none; transition: opacity .3s;
-    padding: 0 24px;
+    position: fixed; left: 0; right: 0; top: 46%; transform: translateY(-50%);
+    text-align: center; pointer-events: none; transition: opacity .3s; padding: 0 24px;
   }
-  #hint h1 { font-size: 28px; margin: 0 0 10px; font-weight: 700; }
-  #hint p { font-size: 16px; margin: 0; opacity: .65; line-height: 1.4; }
+  #hint h1 {
+    font-family: "Lilita One", Nunito, sans-serif; font-weight: 400;
+    font-size: clamp(38px, 11vw, 56px); line-height: 1.05; margin: 0 0 12px;
+    color: #ffd60a; text-shadow: 3px 3px 0 #e63946, 6px 6px 0 #021c22;
+  }
+  #hint .kreyol { font-family: "Lilita One", sans-serif; font-size: 22px; color: #06d6a0; margin: 0 0 6px; }
+  #hint p { font-size: 17px; margin: 0; opacity: .85; line-height: 1.4; font-weight: 600; }
   #status {
-    position: fixed; left: 0; right: 0; bottom: calc(28px + env(safe-area-inset-bottom));
-    text-align: center; font-size: 18px; font-weight: 600; pointer-events: none;
-    opacity: .85; transition: opacity .2s;
+    position: fixed; left: 12px; right: 12px; bottom: calc(26px + env(safe-area-inset-bottom));
+    text-align: center; font-size: 19px; font-weight: 800; pointer-events: none;
+    text-shadow: 0 2px 8px #000a; transition: opacity .2s;
   }
-  #modes {
-    position: fixed; left: 0; right: 0; top: calc(16px + env(safe-area-inset-top));
-    display: flex; justify-content: center; gap: 8px; z-index: 5; transition: opacity .2s;
+  #top {
+    position: fixed; left: 0; right: 0; top: calc(14px + env(safe-area-inset-top));
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 0 10px;
+    z-index: 5; transition: opacity .2s;
   }
-  #modes button {
-    font: inherit; font-size: 15px; font-weight: 600; color: #fff;
-    background: rgba(255,255,255,.12); border: 2px solid transparent;
-    border-radius: 999px; padding: 10px 18px; min-height: 44px;
+  #top button {
+    font: inherit; font-size: 15px; font-weight: 800; color: #fff;
+    background: #ffffff22; border: 2px solid #ffffff33;
+    border-radius: 999px; padding: 9px 16px; min-height: 44px;
   }
-  #modes button.on { background: #fff; color: #0b0b12; }
+  #top button.on { background: #ffd60a; color: #06303a; border-color: #ffd60a; }
+  #top button.music.on { background: #06d6a0; border-color: #06d6a0; }
+  #file { display: none; }
 </style>
 </head>
 <body>
+<div id="bg"></div>
+<div id="madras"></div>
+<svg class="palm l" viewBox="0 0 200 300" aria-hidden="true"><path d="M96 300c4-60 8-120 22-176l8 2c-12 56-16 116-18 174z"/><path d="M120 120c-30-30-80-34-118-14 40-4 78 4 108 26z"/><path d="M120 120c-10-40-50-70-96-74 36 16 66 44 84 80z"/><path d="M122 118c12-42 46-72 76-80-24 20-46 50-62 86z"/><path d="M124 122c34-18 62-12 76 6-26-6-50-4-72 6z"/><path d="M118 124c-28 10-56 34-70 66 22-26 48-44 76-56z"/><circle cx="118" cy="128" r="7"/><circle cx="128" cy="132" r="6"/></svg>
+<svg class="palm r" viewBox="0 0 200 300" aria-hidden="true"><path d="M96 300c4-60 8-120 22-176l8 2c-12 56-16 116-18 174z"/><path d="M120 120c-30-30-80-34-118-14 40-4 78 4 108 26z"/><path d="M120 120c-10-40-50-70-96-74 36 16 66 44 84 80z"/><path d="M122 118c12-42 46-72 76-80-24 20-46 50-62 86z"/><path d="M124 122c34-18 62-12 76 6-26-6-50-4-72 6z"/><path d="M118 124c-28 10-56 34-70 66 22-26 48-44 76-56z"/><circle cx="118" cy="128" r="7"/></svg>
 <canvas id="c"></canvas>
 <div id="hint">
-  <h1>☝️ Doigt chanceux</h1>
+  <h1>Doigt chanceux</h1>
+  <p class="kreyol">An nou alé !</p>
   <p>Posez chacun un doigt sur l'écran<br>et ne bougez plus…</p>
 </div>
-<div id="modes"><button id="m-win" class="on">☝️ Gagnant</button><button id="m-team">👥 2 équipes</button></div>
+<div id="top">
+  <button id="m-win" class="on">☝️ Gagnant</button>
+  <button id="m-team">🌊☀️ 2 équipes</button>
+  <button id="m-music" class="music">🎵 Ajouter la musique</button>
+</div>
+<input id="file" type="file" accept="audio/*">
+<audio id="audio" preload="auto" playsinline></audio>
 <div id="status"></div>
 <script>
 (() => {
@@ -59,7 +101,8 @@
   const hint = document.getElementById('hint');
   const status = document.getElementById('status');
 
-  const COLORS = ['#ff4d6d','#4dabff','#ffd43b','#51cf66','#cc5de8','#ff922b','#22d3ee','#f783ac','#a9e34b','#748ffc'];
+  // Couleurs du madras et des îles
+  const COLORS = ['#e63946','#ffb703','#fb8500','#2a9d8f','#00b4d8','#ff006e','#8ac926','#ffd60a','#06d6a0','#c1121f'];
   const WAIT_MS = 5000;      // délai de stabilité avant tirage
   const RADIUS = 48;
 
@@ -69,8 +112,8 @@
   let winnerId = null;
   let mode = 'win';        // win | team
   let teams = null;        // id -> 0 | 1
-  const TEAM_COLORS = ['#ff4d6d', '#4dabff'];
-  const modesEl = document.getElementById('modes');
+  const TEAM_COLORS = ['#00c2d1', '#ffb703'];   // Lagon, Soleil
+  const modesEl = document.getElementById('top');
   function setMode(m) {
     if (fingers.size) return;
     mode = m;
@@ -79,6 +122,61 @@
   }
   document.getElementById('m-win').addEventListener('click', () => setMode('win'));
   document.getElementById('m-team').addEventListener('click', () => setMode('team'));
+
+  // ---- Musique (fichier choisi sur le téléphone, gardé dans le navigateur) ----
+  const MUSIC_START = 25;   // secondes
+  const audio = document.getElementById('audio');
+  const fileIn = document.getElementById('file');
+  const mBtn = document.getElementById('m-music');
+  let musicOn = false, hasMusic = false;
+  function musicLabel() {
+    mBtn.textContent = !hasMusic ? '🎵 Ajouter la musique' : (musicOn ? '🎵 Musique' : '🔇 Musique');
+    mBtn.classList.toggle('on', hasMusic && musicOn);
+  }
+  function idb() {
+    return new Promise((ok, ko) => {
+      const r = indexedDB.open('doigt-chanceux', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('kv');
+      r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error);
+    });
+  }
+  async function saveMusic(blob) {
+    try { const db = await idb(); db.transaction('kv', 'readwrite').objectStore('kv').put(blob, 'music'); } catch (e) {}
+  }
+  async function loadMusic() {
+    try {
+      const db = await idb();
+      const req = db.transaction('kv').objectStore('kv').get('music');
+      req.onsuccess = () => { if (req.result) setMusic(req.result); };
+    } catch (e) {}
+  }
+  function setMusic(blob) {
+    audio.src = URL.createObjectURL(blob);
+    hasMusic = true; musicOn = true; musicLabel();
+  }
+  mBtn.addEventListener('click', () => {
+    if (fingers.size) return;
+    if (!hasMusic) { fileIn.click(); return; }
+    musicOn = !musicOn; musicLabel();
+    if (!musicOn) audio.pause();
+  });
+  // appui long sur le bouton = changer de morceau
+  let pressT = null;
+  mBtn.addEventListener('pointerdown', () => { pressT = setTimeout(() => { pressT = null; fileIn.click(); }, 700); });
+  mBtn.addEventListener('pointerup', () => clearTimeout(pressT));
+  fileIn.addEventListener('change', () => {
+    const f = fileIn.files && fileIn.files[0];
+    if (!f) return;
+    setMusic(f); saveMusic(f); fileIn.value = '';
+  });
+  function musicStart() {
+    if (!hasMusic || !musicOn || !audio.paused) return;
+    try { audio.currentTime = MUSIC_START; } catch (e) {}
+    const p = audio.play(); if (p && p.catch) p.catch(() => {});
+  }
+  function musicStop() { audio.pause(); }
+  loadMusic(); musicLabel();
+
   let chosenAt = 0;
   let dpr = 1;
 
@@ -118,11 +216,13 @@
   function add(id, x, y) {
     if (state === 'chosen' || fingers.has(id)) return;
     fingers.set(id, { x, y, color: pickColor(), born: performance.now() });
+    musicStart();
     changed();
   }
   function remove(id) {
     if (!fingers.has(id)) return;
     fingers.delete(id);
+    if (fingers.size === 0) musicStop();
     if (state === 'chosen') {
       if (fingers.size === 0) { state = 'idle'; winnerId = null; teams = null; }
       return;
@@ -193,13 +293,9 @@
       const maxR = Math.hypot(W, H);
       ctx.fillStyle = w.color;
       ctx.beginPath();
-      ctx.arc(w.x, w.y, maxR * ease, 0, Math.PI * 2);
-      ctx.fill();
-      // trou autour du doigt gagnant
-      ctx.fillStyle = '#0b0b12';
-      ctx.beginPath();
-      ctx.arc(w.x, w.y, RADIUS * 1.9, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.arc(w.x, w.y, Math.max(RADIUS * 1.9, maxR * ease), 0, Math.PI * 2);
+      ctx.arc(w.x, w.y, RADIUS * 1.9, 0, Math.PI * 2, true);   // trou autour du doigt
+      ctx.fill('evenodd');
     }
 
     // Progression du compte à rebours
@@ -246,13 +342,16 @@
     }
 
     // Textes
+    const flood = state === 'chosen' && mode === 'win';
+    status.style.color = flood ? '#06303a' : '#fff';
+    status.style.textShadow = flood ? 'none' : '';
     hint.style.opacity = fingers.size === 0 ? 1 : 0;
     modesEl.style.opacity = fingers.size ? 0 : 1;
     if (state === 'chosen' && mode === 'team') {
       const n = [0, 0];
       for (const id in teams) n[teams[id]]++;
-      status.textContent = '🔴 ' + n[0] + ' joueur' + (n[0] > 1 ? 's' : '') + '  ·  🔵 ' + n[1] + ' joueur' + (n[1] > 1 ? 's' : '') + ' — levez les doigts pour rejouer';
-    } else if (state === 'chosen') status.textContent = '🎉 Gagnant ! Levez les doigts pour rejouer';
+      status.textContent = '🌊 Lagon : ' + n[0] + '  ·  ☀️ Soleil : ' + n[1];
+    } else if (state === 'chosen') status.textContent = '🌴 C\'est toi ! Levez les doigts pour rejouer';
     else if (fingers.size === 1) status.textContent = 'Il faut au moins 2 doigts…';
     else if (fingers.size >= 2) status.textContent = fingers.size + ' joueurs — ne bougez plus !';
     else status.textContent = '';
