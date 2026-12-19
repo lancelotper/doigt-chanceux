@@ -31,15 +31,15 @@
   #pores { position: fixed; inset: 0; opacity: .5; mix-blend-mode: multiply; }
   canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
   #hint {
-    position: fixed; left: 0; right: 0; top: calc(118px + env(safe-area-inset-top));
+    position: fixed; left: 0; right: 0; top: calc(64px + env(safe-area-inset-top));
     text-align: center; pointer-events: none; transition: opacity .3s; padding: 0 24px;
   }
   #hint h1 {
     font-family: "Lilita One", Nunito, sans-serif; font-weight: 400;
-    font-size: clamp(36px, 10vw, 52px); line-height: 1.05; margin: 0 0 12px;
+    font-size: clamp(30px, 8vw, 44px); line-height: 1.05; margin: 0 0 6px;
     color: #5a1f2c; text-shadow: 2px 2px 0 #fff4ec;
   }
-  #hint p { font-size: 17px; margin: 0; color: #5a2a1e; line-height: 1.4; font-weight: 600; }
+  #hint p { font-size: 15px; margin: 0; color: #5a2a1e; line-height: 1.4; font-weight: 600; }
   #status {
     position: fixed; left: 12px; right: 12px; bottom: calc(26px + env(safe-area-inset-bottom));
     text-align: center; font-size: 19px; font-weight: 800; pointer-events: none;
@@ -86,11 +86,11 @@
   function holes() {
     const W = innerWidth, H = innerHeight;
     if (W > H) {                       // paysage : côte à côte
-      const r = Math.min(H * 0.3, W * 0.2);
-      return [{ x: W * 0.3, y: H * 0.58, r }, { x: W * 0.7, y: H * 0.58, r }];
+      const r = Math.min(H * 0.38, W * 0.22);
+      return [{ x: W * 0.27, y: H * 0.58, r }, { x: W * 0.73, y: H * 0.58, r }];
     }
-    const r = Math.min(W * 0.36, H * 0.15);
-    return [{ x: W / 2, y: H * 0.47, r }, { x: W / 2, y: H * 0.78, r }];
+    const r = Math.min(W * 0.46, H * 0.175);
+    return [{ x: W / 2, y: H * 0.41, r }, { x: W / 2, y: H * 0.78, r }];
   }
   function inHole(f) {
     return holes().some(h => Math.hypot(f.x - h.x, f.y - h.y) <= h.r);
