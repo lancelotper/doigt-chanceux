@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mes courses malines</title>
+<meta name="description" content="Ma liste de courses par enseigne : les bons plans d’abord, le reste ensuite.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffd21f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Courses">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="panier-192.png">
+<link rel="apple-touch-icon" href="panier-180.png">
+<style>
+@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(barlow-400.woff2)}
+@font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(barlow-500.woff2)}
+@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(barlow-600.woff2)}
+@font-face{font-family:Barlow;font-weight:700;font-display:swap;src:url(barlow-700.woff2)}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(barlow-condensed-700.woff2)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15140f);--ink:light-dark(#17150f,#f6f2e4);--mut:light-dark(#5d594c,#b5af9c);--card:light-dark(#fff,#211f18);--line:light-dark(#d9d5c8,#3d3a2f);--red:light-dark(#c4122f,#ff8c98)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,Arial,sans-serif;overflow-x:clip}
+h1,h2,.pr{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+.band{padding:22px max(16px,calc((100vw - 1240px)/2))}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #1557d6;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:#ffd21f;color:#17150f;padding-bottom:0!important;padding-top:calc(18px + env(safe-area-inset-top))!important}
+h1{font-size:clamp(32px,6vw,46px);margin-bottom:14px}
+#tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#tabs button{min-height:62px;border:0;border-radius:10px 10px 0 0;background:#e9b900;color:#17150f;font-weight:700;font-size:clamp(14px,3.6vw,20px);padding:6px 4px;line-height:1.15}
+#tabs small{display:block;font-weight:500;font-size:13px}
+#tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+</style>
+<header class="band"><h1>Je suis chez</h1><div id="tabs" role="tablist" aria-label="Enseigne"></div></header>
+<style>
+main{max-width:760px;margin-inline:auto}
+.top{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:baseline;justify-content:space-between;margin:0 0 6px}
+.top button{min-height:44px;background:none;border:0;text-decoration:underline;padding:0}
+h2{font-size:28px;margin:0}
+ul{list-style:none;margin:0 0 30px;padding:0}
+li{display:grid;grid-template-columns:minmax(0,1fr) 44px;border-top:1px solid var(--line)}
+li:last-child{border-bottom:1px solid var(--line)}
+.it{display:grid;grid-template-columns:26px 60px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;background:none;border:0;padding:8px 0;min-height:76px}
+.bx{width:26px;height:26px;border:2px solid var(--ink);border-radius:6px;display:grid;place-items:center}
+.it[aria-checked=true] .bx{background:var(--ink)}
+.it[aria-checked=true] .bx::after{content:"";width:7px;height:13px;border:solid var(--bg);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.it[aria-checked=true]>:not(.bx){opacity:.45}.it[aria-checked=true] b{text-decoration:line-through}
+.im{display:block;width:60px;background-color:#fff;background-size:600% 600%;aspect-ratio:1;border-radius:6px}
+.it b{display:block;font-size:17px;line-height:1.2}.it small{font-size:14px;color:var(--mut)}
+.lot{display:inline-block;background:#c4122f;color:#fff;font-weight:700;font-size:13px;padding:1px 7px;border-radius:4px;margin-top:3px}
+.eu{font-weight:700;font-size:18px;text-align:right;white-space:nowrap}.eu small{display:block;font-weight:500}
+.lot{margin-right:8px}.dt{display:inline-block;font-size:14px;font-weight:600}.last{color:var(--red)}
+.none{display:block;padding:14px 0}.miss{color:var(--mut);margin:-14px 0 14px}h3{font-size:18px;margin:14px 0 8px}
+.no{border:0;background:none;color:var(--mut);font-size:24px;line-height:1}
+summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:700;font-size:18px;text-decoration:underline}
+.foot{border-top:1px solid var(--line);font-size:14px;color:var(--mut)}.foot{padding-bottom:calc(22px + env(safe-area-inset-bottom))}.foot p{max-width:728px;margin:0 auto}
+</style>
+<main class="band" id="main" role="tabpanel"></main>
+<footer class="band foot">
+<p>Prix relevés le 23 décembre 2026 : Leclerc Pau Université, Intermarché Super Pau, Super U Gan, Carrefour.fr. Ils ne se mettent pas à jour seuls : vérifie les promos en rayon.</p>
+</footer>
+<script>
+{
+const S={L:'Leclerc',C:'Carrefour',I:'Intermarché',U:'U'},H={L:'leclerc',C:'carrefour',I:'intermarche',U:'super-u'},COL={A:'#03803f',B:'#6aa51f',C:'#c79a00',D:'#d96a00',E:'#d6340f'};
+// [magasin, photo, nom, format, prix, prix unitaire, nutri, remise sur le 2eme en %]  ; premier = meilleur choix
+const N=[
+['Fromage blanc 0 %','kg','',[['L',6,'Skyr nature 0 % Délisse','850 g',2.59,3.05,'A'],['C',0,'Fromage blanc 0 % Carrefour Classic','1 kg',1.85,1.85,'A'],['I',0,'Fromage blanc 0 % Pâturages','1 kg',1.87,1.87,'A'],['U',0,'Fromage blanc 0 % U','1 kg',1.96,1.96,'A']]],
+['Skyr','kg','Avec la promo, le Danone devient le skyr le moins cher au kilo, juste devant le Délisse de Leclerc (3,05 €).',[['C',18,'Skyr nature Danone','8 x 100 g',3.19,3.99,'A',50],['L',6,'Skyr nature 0 % Délisse','850 g',2.59,3.05,'A'],['I',22,'Skyr nature Pâturages','850 g',2.75,3.24,'A']]],
+['Yaourt protéiné','kg','',[['C',22,'Yaourts protéinés vanille 0 % Carrefour Sensation','4 pots, 480 g',2.55,5.31,'A'],['I',27,'Yaourt protéiné vanille HiPro','2 x 160 g',2.14,6.69,''],['U',1,'Yaourt brassé protéiné fraise U','4 pots, 480 g',2.39,4.98,'A'],['L',7,'Yaourt protéiné vanille HiPro','2 x 160 g',2.09,6.53,'A']]],
+['Beurre de cacahuète','kg','5 % de plus que les beurres de cacahuète les moins chers, mais 100 % cacahuète et noté A.',[['L',0,'Beurre de cacahuètes 100 % Menguy’s','454 g',3.88,8.55,'A'],['C',1,'Beurre de cacahuètes bio sans sucre ni sel Carrefour','350 g',3.25,9.29,'A'],['I',2,'Beurre de cacahuète crémeux Ivoria','350 g',2.85,8.14,'B'],['U',2,'Beurre de cacahuètes crunchy U','350 g',2.85,8.15,'B']]],
+['Pain en tranches','kg','',[['C',2,'Pain de mie complet Carrefour Classic','825 g',1.75,2.12,'A'],['L',8,'Pain de mie complet Epi d’Or','550 g',1.25,2.27,'A'],['I',3,'Pain de mie complet Chabrior','550 g',1.27,2.31,'A'],['U',3,'Pain de mie complet sans sucres ajoutés Harrys','900 g',2.31,2.57,'A']]],
+['Thon au naturel','kg','',[['C',3,'Thon entier au naturel Carrefour Classic','140 g',1.79,12.79,'A'],['L',9,'Thon entier au naturel Pêche Océan','2 x 140 g',3.67,13.11,'A'],['I',4,'Thon albacore au naturel Odyssée','3 x 93 g',4.03,14.44,'A'],['U',4,'Thon listao au naturel U','2 x 140 g',4.07,14.54,'B']]],
+['Maquereau','kg','Plus cher au kilo que les marques d’enseigne, mais le mieux noté.',[['L',1,'Filets de maquereaux vin blanc Petit Navire','175 g',2.12,12.11,'A'],['C',4,'Filets de maquereaux à l’escabèche Carrefour Extra','169 g',1.59,9.41,'B'],['I',5,'Filets de maquereaux vin blanc Petit Navire','175 g',2.28,13.03,'A'],['U',5,'Filets de maquereaux au naturel U','169 g',1.75,10.36,'B']]],
+['Filet de poulet','kg','',[['I',28,'Filets de poulet jaune Volaé','300 g environ',4.32,14.40,''],['L',2,'Filets de poulet jaune Volandrie','300 g',3.89,12.97,'A'],['C',5,'Filets de poulet jaune Carrefour Classic','500 g',6.89,13.79,'A'],['U',6,'Filets de poulet jaune U','300 g environ',4.36,14.54,'A']]],
+['Tranches de dinde','kg','',[['L',3,'Blanc de dinde Tradilège','6 tranches, 180 g',1.89,10.50,'B'],['C',6,'Blanc de dinde Carrefour Extra','6 tranches, 240 g',2.69,11.21,'B'],['I',7,'Blanc de dinde Fleury Michon','4 tranches, 160 g',2.42,15.13,'B'],['U',7,'Blanc de dinde Fleury Michon','4 tranches, 160 g',2.45,15.32,'B']]],
+['Tranches de porc','kg','',[['C',7,'Jambon Le Supérieur sans nitrite Fleury Michon','6 tranches, 210 g',3.09,14.71,'B',60],['I',8,'Jambon supérieur -25 % de sel Monique Ranou','10 tranches, 300 g',3.46,11.53,'B'],['L',10,'Jambon Le Supérieur sans nitrite Fleury Michon','4 tranches, 140 g',1.90,13.57,'B'],['U',8,'Jambon Le Supérieur sans nitrite Fleury Michon','4 tranches, 140 g',2.04,14.58,'B']]],
+['Steak haché 5 %','kg','',[['C',8,'Steaks hachés 5 % Socopa','2 x 100 g',3.50,17.50,'A'],['L',11,'Steaks hachés façon bouchère 5 % Férial','2 steaks, 250 g',4.49,17.96,'A'],['I',9,'Steaks hachés 5 % Jean Rozé','2 steaks, 250 g',4.85,19.40,'A'],['U',9,'Steaks hachés façon bouchère 5 % Charal','2 x 140 g',7.80,27.86,'A']]],
+['Œufs','pièce','Le moins cher, mais ce sont des œufs de poules élevées au sol. Les autres enseignes proposent du plein air.',[['C',9,'Œufs frais Carrefour','10 œufs, au sol',1.99,.20,'A'],['I',10,'Œufs plein air Volaé','18 œufs',4.29,.24,'A'],['U',10,'Œufs plein air Bleu-Blanc-Cœur U','12 œufs',3.09,.26,'A'],['L',12,'Œufs plein air L’Œuf de nos Villages','12 œufs',3.27,.27,'A']]],
+['Raviolis','kg','',[['C',10,'Raviolis pur bœuf Carrefour Classic','1,2 kg',3.55,2.96,'B'],['U',11,'Raviolis pur bœuf U','1,2 kg',3.69,3.08,'B'],['L',13,'Raviolis pur bœuf Panzani','1,2 kg',3.97,3.31,'B'],['I',11,'Raviolis pur bœuf Panzani','1,2 kg',3.98,3.32,'B']]],
+['Pâtes','kg','Avec la promo, les Barilla passent sous le prix des Panzani des autres enseignes. Existe aussi en penne, torsades et coquillettes.',[['I',12,'Spaghetti n°5 Barilla','1 kg',1.79,1.79,'',60],['C',11,'Farfalle Carrefour Classic','1 kg',1.25,1.25,'A'],['L',14,'Torti Panzani','1 kg',1.36,1.36,'A'],['U',12,'Torti Panzani','1 kg',1.54,1.54,'A']]],
+['Riz','kg','',[['L',4,'Riz long 10 min Comptoir du Grain','5 x 200 g',1.52,1.52,'A'],['I',13,'Riz long grain Taureau Ailé','900 g',2,2.22,'A'],['U',13,'Riz long thaï U','1 kg',2.27,2.27,'A'],['C',12,'Riz de Camargue Carrefour Extra','1 kg',2.29,2.29,'A']]],
+['Lentilles','kg','',[['I',14,'Lentilles vertes Saint Eloi','1 kg',2.84,2.84,'A'],['C',13,'Lentilles vertes Carrefour Classic','500 g',1.55,3.10,'A'],['L',15,'Lentilles vertes Notre Jardin','500 g',1.59,3.18,'A'],['U',14,'Lentilles vertes bio U','500 g',1.68,3.36,'A']]],
+['Maïs','kg','',[['L',5,'Maïs croquant sans sucres ajoutés Notre Jardin','285 g',.85,2.98,'A'],['I',15,'Maïs doux Saint Eloi','285 g',.86,3.02,'A'],['U',15,'Maïs doux sans sucres ajoutés U','285 g',.87,3.06,'A'],['C',14,'Maïs sans sucres ajoutés Carrefour Classic','285 g',.89,3.12,'A']]],
+['Haricots verts','kg','Même prix partout, à un centime près : prends-les où tu veux.',[['I',16,'Haricots verts très fins Saint Eloi','440 g',1.36,3.09,'A'],['L',16,'Haricots verts très fins Notre Jardin','440 g',1.35,3.07,'A'],['C',15,'Haricots verts très fins Carrefour Classic','440 g',1.35,3.07,'A'],['U',16,'Haricots verts très fins U','440 g',1.35,3.07,'A']]],
+['Petits pois','kg','Choisi pour la marque en promo. Il reste deux fois plus cher au kilo que les petits pois U (2,59 €).',[['C',21,'Petits pois carottes Cassegrain','lot de 2 boîtes, 530 g',3.98,7.51,'A',60],['U',17,'Petits pois extra-fins U','560 g',1.45,2.59,'A'],['L',17,'Petits pois extra-fins Notre Jardin','560 g',1.44,2.57,'A'],['I',17,'Petits pois extra-fins Saint Eloi','560 g',1.46,2.61,'A']]],
+['Pommes de terre surgelées','kg','Choisi pour la marque en promo. Les Pom’Lisse de Leclerc sont un peu moins chères (1,56 € le kilo) et notées A.',[['C',17,'Pommes rissolées McCain','1 kg',2.49,2.49,'B',60],['L',18,'Pommes rissolées Pom’Lisse','1 kg',1.56,1.56,'A'],['I',18,'Potatoes paprika Saint Eloi','600 g',1.17,1.95,'A'],['U',18,'Pommes rissolées U','450 g',1.14,2.54,'A']]],
+['Plat préparé','kg','Prix non comparé avec les autres enseignes.',[['L',24,'Couscous tunisien Côté Table','300 g',2.15,7.17,'A'],['C',23,'Risotto poulet et cèpes Fleury Michon','280 g',3.19,11.39,'B'],['I',31,'Poulet, purée de courgettes Fleury Michon','300 g',2.70,9,'A'],['U',21,'Poulet, purée de courgettes Fleury Michon','300 g',2.73,9.10,'A']]],
+['Bananes','pièce','Bio. Prix non comparé chez Leclerc et Carrefour.',[['L',23,'Bananes Panier du Primeur','5 fruits',1.69,.34,''],['C',24,'Bananes bio Max Havelaar','5 fruits',1.99,.40,''],['I',29,'Bananes des Antilles','5 fruits',2.45,.49,''],['U',19,'Bananes bio','5 fruits',1.29,.26,'']]],
+['Clémentines','kg','Même prix chez Intermarché. Non comparé chez Leclerc et Carrefour.',[['C',25,'Clémentines d’Espagne','vrac, 1 kg',2.49,2.49,''],['I',30,'Clémentines','filet de 1,5 kg',3.99,2.66,''],['U',20,'Clémentines clémenules U','filet de 1,5 kg',3.99,2.66,'']]]
+].map(d=>({n:d[0],u:d[1],w:d[2],it:d[3].map(p=>({s:p[0],i:p[1],n:p[2],f:p[3],p:p[4],k:p[7]?p[5]*(2-p[7]/100)/2:p[5],g:p[6],r:p[7]||0,id:p[0]+p[1]}))}));
+// promos : [magasin, photo, dernier jour inclus, nom, format, badge, prix a payer, 'les n', besoin couvert ('' = petit plus)]
+const P=[
+['C',18,'2026-12-23','Skyr nature Danone','8 x 100 g','2ème à -50 %',4.79,'les 2','Skyr'],
+['C',7,'2027-01-06','Jambon Le Supérieur sans nitrite Fleury Michon','6 tranches, 210 g','2ème à -60 %',4.33,'les 2','Tranches de porc'],
+['C',23,'2026-12-23','Risotto poulet et cèpes Fleury Michon','280 g','2ème à -60 %',4.47,'les 2','Plat préparé'],
+['C',26,'2026-12-23','Pain complet Tartine P’tit Déj Jacquet','410 g','2ème à -60 %',2.23,'les 2','Pain en tranches'],
+['C',21,'2027-01-18','Petits pois carottes Cassegrain','lot de 2 boîtes, 530 g','2ème à -60 %',5.57,'les 2 lots','Petits pois'],
+['C',17,'2027-01-02','Pommes rissolées McCain','1 kg','2ème à -60 %',3.49,'les 2','Pommes de terre surgelées'],
+['C',5,'2026-12-23','Filets de poulet jaune Carrefour Classic','500 g','34 % sur la carte dès 15 €',6.89,'','Filet de poulet',1],
+['C',19,'2027-01-02','Houmous extra L’Atelier Blini','215 g','2ème à -60 %',4.19,'les 2',''],
+['C',20,'2027-01-02','Crevettes nordiques décortiquées Carrefour Classic','200 g','2ème à -40 %',6.80,'les 2',''],
+['I',24,'2027-01-03','Thon entier au naturel Petit Navire','lot de 2 boîtes, 224 g','2ème à -60 %',7.77,'les 2 lots','Thon au naturel'],
+['I',12,'2026-12-31','Spaghetti n°5 Barilla','1 kg','2ème à -60 %',2.51,'les 2','Pâtes'],
+['I',25,'2026-12-31','Riz basmati Taureau Ailé','500 g','2 achetés + 1 offert',4.32,'les 3','Riz'],
+['I',26,'2026-12-30','Petits pois Cassegrain','lot de 2 boîtes','34 % sur la carte',3.58,'','Petits pois'],
+['I',23,'2026-12-24','Coquilles Saint-Jacques Française de Gastronomie','4 x 90 g','-34 % immédiat',5.99,'',''],
+['U',22,'2026-12-27','Pipe rigate Panzani','3 x 500 g','-30 % immédiat',2.24,'le lot','Pâtes'],
+['U',23,'2027-01-01','Skyr nature Malo','450 g','34 % sur la Carte U',2.30,'','Skyr'],
+['U',24,'2027-01-01','Compotes pomme framboise Materne','4 x 90 g','25 % sur la Carte U',2.43,'',''],
+['U',25,'2026-12-27','Café L’Or Splendente, compatible Nespresso','50 capsules','2ème à -50 %',20.99,'les 2',''],
+['L',19,'2027-01-03','Compotes pomme vanille Charles & Alice','4 pots, 388 g','2ème à -68 %',2.56,'les 2',''],
+['L',22,'2026-12-27','Huile de colza Fleur de Colza Lesieur','1 L','2ème à -60 %',3.85,'les 2','']
+].map(q=>({s:q[0],i:q[1],end:q[2],n:q[3],f:q[4],lot:q[5],p:q[6],per:q[7],b:q[8],soft:q[9],id:'p'+q[0]+q[1]}));
+// besoins sans produit note A ou B trouve : visibles en bas de chaque onglet
+const MANQUE=['Emmental'];
+const $=i=>document.getElementById(i),eur=x=>x.toFixed(2).replace('.',',')+' €',KEY='courses-v3';
+let st={t:'L',no:[],ok:[]};
+try{st={...st,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+const fromHash=()=>{const k=Object.keys(H).find(k=>'#'+H[k]===location.hash);if(k)st.t=k};fromHash();
+const on=p=>!st.no.includes(p.id);
+const row=(s,i,n,f,lot,pr,per,id,no,end)=>`<li><button class="it" role="checkbox" aria-checked="${st.ok.includes(id)}" data-ok="${id}"><span class="bx"></span><span class="im" style="background-image:url(${s}64.jpg);background-position:${i%6*20}% ${Math.floor(i/6)*20}%"></span><span><b>${n}</b><small>${f}</small>${lot?`<br><span class="lot">${lot}</span>${end?until(end):''}`:''}</span><span class="eu">${eur(pr)}${per?`<small>${per}</small>`:''}</span></button>${no?`<button class="no" data-no="${id}" aria-label="Retirer ${n}" title="Retirer">×</button>`:''}</li>`;
+const promo=q=>row(q.s,q.i,q.n,q.f,q.lot,q.p,q.per,q.id,1,q.end);
+const ORD='LCIU';
+let more=false;
+// une promo disparait le lendemain de son dernier jour ; le besoin revient alors dans la liste normale
+const day=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const until=e=>e===day()?'<span class="dt last">Dernier jour</span>':`<span class="dt">Jusqu’au ${new Date(e+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'}).replace(/^1 /,'1er ')}</span>`;
+const draw=()=>{const s=st.t,pro=P.filter(q=>on(q)&&q.end>=day());
+ $('tabs').innerHTML=Object.keys(S).map(k=>{const c=pro.filter(q=>q.s===k).length;return `<button role="tab" id="tab-${k}" data-t="${k}" aria-selected="${k===s}" tabindex="${k===s?0:-1}" aria-controls="main">${S[k]}<small>${c} promo${c>1?'s':''}</small></button>`}).join('');
+ $('main').setAttribute('aria-labelledby','tab-'+s);
+ const here=pro.filter(q=>q.s===s),
+  // couvert : promo ici, ou vraie promo ailleurs (une promo a condition d'achat ne compte que sur place)
+  cov=b=>pro.some(q=>q.b===b&&(q.s===s||!q.soft)),
+  need=N.filter(d=>!cov(d.n)&&!st.no.includes('n'+d.n)),
+  mine=need.map(d=>[d,d.it.find(p=>p.s===s)]),
+  miss=[...mine.filter(x=>!x[1]).map(x=>x[0].n),...MANQUE],
+  away=pro.filter(q=>q.s!==s&&q.b&&!q.soft&&!here.some(h=>h.b===q.b)).sort((a,b)=>ORD.indexOf(a.s)-ORD.indexOf(b.s));
+ $('main').innerHTML=`<div class="top"><h2>Bons plans ici</h2>${st.no.length?'<button id="undo">Remettre les produits retirés</button>':''}${st.ok.length?'<button id="clr">Tout décocher</button>':''}</div><ul>${here.map(promo).join('')||'<li class="none">Pas de promo ici.</li>'}</ul>
+<div class="top"><h2>Le reste de mes courses</h2></div><ul>${mine.filter(x=>x[1]).map(([d,p])=>row(p.s,p.i,p.n,p.f,'',p.p,'','n'+d.n,1)).join('')||'<li class="none">Tout est couvert par les promos.</li>'}</ul>
+<p class="miss">Pas trouvé ici : ${miss.join(', ').toLowerCase()}.</p>
+<details id="more" ${more?'open':''}><summary>À prendre en promo ailleurs (${away.length})</summary>${[...ORD].filter(k=>away.some(q=>q.s===k)).map(k=>`<h3>${S[k]}</h3><ul>${away.filter(q=>q.s===k).map(q=>row(q.s,q.i,q.n,q.f,q.lot,q.p,q.per,q.id,0,q.end)).join('')}</ul>`).join('')}</details>`;
+ $('more').ontoggle=e=>{more=e.target.open};
+ try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const go=k=>{st.t=k;history.replaceState(null,'','#'+H[k]);draw();$('tab-'+k).focus()};
+addEventListener('hashchange',()=>{fromHash();draw()});
+$('tabs').onkeydown=e=>{const a=Object.keys(S),i=a.indexOf(st.t),d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();go(a[(i+d+4)%4])}};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const {t,ok,no}=b.dataset;
+ if(t)return go(t);
+ if(ok)st.ok=st.ok.includes(ok)?st.ok.filter(x=>x!==ok):[...st.ok,ok];else if(no)st.no=[...st.no,no];else if(b.id==='undo')st.no=[];else if(b.id==='clr')st.ok=[];else return;
+ draw();if(ok)document.querySelector(`[data-ok="${ok}"]`)?.focus()});
+draw();
+// au retour dans l'appli : retire les promos terminees entre-temps
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
+if('serviceWorker' in navigator&&isSecureContext&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script></body></html>
