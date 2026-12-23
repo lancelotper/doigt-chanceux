@@ -32,6 +32,8 @@ header{background:#ffd21f;color:#17150f;padding-bottom:0!important;padding-top:c
 h1{font-size:clamp(32px,6vw,46px);margin-bottom:14px}
 #tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 #tabs button{min-height:62px;border:0;border-radius:10px 10px 0 0;background:#e9b900;color:#17150f;font-weight:700;font-size:clamp(14px,3.6vw,20px);padding:6px 4px;line-height:1.15}
+.lg{display:grid;place-items:center;height:48px;max-width:96px;margin:0 auto 4px;background:#fff;border-radius:8px;padding:4px 6px}
+.lg img{display:block;max-width:100%;height:40px;object-fit:contain}
 #tabs small{display:block;font-weight:500;font-size:13px}
 #tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
 </style>
@@ -130,7 +132,7 @@ let more=false;
 const day=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const until=e=>e===day()?'<span class="dt last">Dernier jour</span>':`<span class="dt">Jusqu’au ${new Date(e+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'}).replace(/^1 /,'1er ')}</span>`;
 const draw=()=>{const s=st.t,pro=P.filter(q=>on(q)&&q.end>=day());
- $('tabs').innerHTML=Object.keys(S).map(k=>{const c=pro.filter(q=>q.s===k).length;return `<button role="tab" id="tab-${k}" data-t="${k}" aria-selected="${k===s}" tabindex="${k===s?0:-1}" aria-controls="main">${S[k]}<small>${c} promo${c>1?'s':''}</small></button>`}).join('');
+ $('tabs').innerHTML=Object.keys(S).map(k=>{const c=pro.filter(q=>q.s===k).length;return `<button role="tab" id="tab-${k}" data-t="${k}" aria-selected="${k===s}" tabindex="${k===s?0:-1}" aria-controls="main"><span class="lg"><img src="logo-${k}.png" alt="${S[k]}"></span><small>${c} promo${c>1?'s':''}</small></button>`}).join('');
  $('main').setAttribute('aria-labelledby','tab-'+s);
  const here=pro.filter(q=>q.s===s),
   // couvert : promo ici, ou vraie promo ailleurs (une promo a condition d'achat ne compte que sur place)
