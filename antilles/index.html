@@ -62,17 +62,6 @@
     border-radius: 999px; padding: 9px 16px; min-height: 44px;
   }
   #top button.on { background: #ffd60a; color: #06303a; border-color: #ffd60a; }
-  #m-music.on { background: #06d6a0; border-color: #06d6a0; color: #06303a; }
-  #file { display: none; }
-  #musichelp {
-    position: fixed; left: 16px; right: 16px; top: 50%; transform: translateY(-50%); z-index: 10;
-    max-width: 380px; margin: auto; background: #1b1446f2; border: 2px solid #ffd60a; border-radius: 18px;
-    padding: 20px; text-align: center; font-size: 16px; line-height: 1.45; display: none;
-  }
-  #musichelp b { color: #ffd60a; }
-  #musichelp button { margin: 14px 6px 0; font: inherit; font-weight: 800; border: 0; border-radius: 999px; padding: 11px 18px; min-height: 44px; }
-  #mh-ok { background: #ffd60a; color: #1b1446; }
-  #mh-no { background: #ffffff22; color: #fff; }
 </style>
 </head>
 <body>
@@ -149,18 +138,8 @@
 <div id="top">
   <button id="m-win" class="on">☝️ Gagnant</button>
   <button id="m-team">🌊☀️ 2 équipes</button>
-  <button id="m-music">🎵 Musique</button>
 </div>
 <div id="status"></div>
-<input id="file" type="file" accept="audio/*,.mp3">
-<audio id="audio" loop preload="auto" playsinline></audio>
-<div id="musichelp">
-  <b>🎵 Mettre la musique</b><br>
-  Choisis le fichier MP3 de la musique enregistré sur ton téléphone.
-  Il est gardé dans le navigateur : à faire une seule fois.<br>
-  La musique part dès qu'un doigt touche l'écran et tourne en boucle.
-  <div><button id="mh-ok">Choisir le fichier</button><button id="mh-no">Annuler</button></div>
-</div>
 <script>
 (() => {
   const canvas = document.getElementById('c');
@@ -189,47 +168,6 @@
   }
   document.getElementById('m-win').addEventListener('click', () => setMode('win'));
   document.getElementById('m-team').addEventListener('click', () => setMode('team'));
-
-  // ---- Musique : fichier choisi sur le téléphone, gardé dans le navigateur ----
-  const audio = document.getElementById('audio');
-  const fileIn = document.getElementById('file');
-  const mBtn = document.getElementById('m-music');
-  const help = document.getElementById('musichelp');
-  let hasMusic = false, musicOn = true;
-  function label() {
-    mBtn.textContent = !hasMusic ? '🎵 Musique' : (musicOn ? '🎵 Musique : oui' : '🔇 Musique : non');
-    mBtn.classList.toggle('on', hasMusic && musicOn);
-  }
-  function idb() {
-    return new Promise((ok, ko) => {
-      const r = indexedDB.open('la-manita', 1);
-      r.onupgradeneeded = () => r.result.createObjectStore('kv');
-      r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error);
-    });
-  }
-  function setMusic(blob) { audio.src = URL.createObjectURL(blob); hasMusic = true; musicOn = true; label(); }
-  (async () => { try {
-    const db = await idb(); const q = db.transaction('kv').objectStore('kv').get('music');
-    q.onsuccess = () => { if (q.result) setMusic(q.result); };
-  } catch (e) {} })();
-  mBtn.addEventListener('click', () => {
-    if (fingers.size) return;
-    if (!hasMusic) { help.style.display = 'block'; return; }
-    musicOn = !musicOn; label();
-    if (musicOn) playMusic(); else audio.pause();
-  });
-  document.getElementById('mh-ok').addEventListener('click', () => { help.style.display = 'none'; fileIn.click(); });
-  document.getElementById('mh-no').addEventListener('click', () => { help.style.display = 'none'; });
-  fileIn.addEventListener('change', async () => {
-    const f = fileIn.files && fileIn.files[0]; if (!f) return;
-    setMusic(f); fileIn.value = ''; playMusic();
-    try { const db = await idb(); db.transaction('kv', 'readwrite').objectStore('kv').put(f, 'music'); } catch (e) {}
-  });
-  function playMusic() {
-    if (!hasMusic || !musicOn || !audio.paused) return;
-    const p = audio.play(); if (p && p.catch) p.catch(() => {});
-  }
-  label();
 
   let chosenAt = 0;
   let dpr = 1;
@@ -270,7 +208,6 @@
   function add(id, x, y) {
     if (state === 'chosen' || fingers.has(id)) return;
     fingers.set(id, { x, y, color: pickColor(), born: performance.now() });
-    playMusic();
     changed();
   }
   function remove(id) {
