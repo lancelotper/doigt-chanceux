@@ -6,8 +6,8 @@
  "scope": "./",
  "display": "standalone",
  "orientation": "portrait",
- "background_color": "#ffd21f",
- "theme_color": "#ffd21f",
+ "background_color": "#1550b8",
+ "theme_color": "#1550b8",
  "icons": [
   {
    "src": "panier-192.png",
